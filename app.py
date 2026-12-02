@@ -2,9 +2,7 @@ import streamlit as st
 import plotly.express as pt
 import pandas as ps
 from pandas import DataFrame
-
-st.title("Comunidades Quilombolas do Estado de Goiás")
-st.header("Mapa da distribuição das comunidades no Estado")
+from components.card import create_card
 
 # Read the file
 data_frame = DataFrame(ps.read_csv("data/comunidades_quilombolas_goias.csv"))
@@ -16,7 +14,22 @@ mapFigure = pt.scatter_map(
     lon="longitude",
     zoom=2,
     color="municipio",
-    map_style="open-street-map"
+    map_style="open-street-map",
+    custom_data=[
+        "municipio",
+        "pop_quilombola_municipio",
+        "domicilios_quilombolas_municipio",
+        "delimitado_ibge",
+        "comunidade"
+    ]
+)
+
+mapFigure.update_traces(
+    marker=dict(
+        size=15,
+        opacity=0.8
+    ),
+    hovertemplate=create_card()
 )
 
 # Show the created map
