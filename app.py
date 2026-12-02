@@ -15,7 +15,8 @@ mapFigure = pt.scatter_map(
     lat="latitude",
     lon="longitude",
     zoom=2,
-    color="municipio"
+    color="municipio",
+    map_style="open-street-map"
 )
 
 # Show the created map
