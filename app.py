@@ -11,6 +11,20 @@ data_frame = DataFrame(ps.read_csv("data/comunidades_quilombolas_goias.csv"))
 for col in ["latitude", "longitude"]:
     data_frame[col] = data_frame[col].astype(str).str.replace(",", ".").astype(float)
 
+# Formata colunas numéricas para não exibir "0" no cartão do mapa
+def formatar_valor(val):
+    if ps.isna(val) or str(val).strip() in ["", "0", "0.0", "nan", "None"]:
+        return "Não informado"
+    try:
+        num = int(float(str(val).replace(",", ".")))
+        return "Não informado" if num == 0 else str(num)
+    except ValueError:
+        return str(val)
+    
+for col in ["pop_quilombola_municipio", "domicilios_quilombolas_municipio"]:
+        if col in data_frame.columns:
+            data_frame[col] = data_frame[col].apply(formatar_valor)
+
 def classificar_comunidade(row):
     estrategica = str(row.get("comunidade_estrategica_gat4", "")).strip()
     delimitado = str(row.get("delimitado_ibge", row.get("territorio_delimitado_ibge", ""))).strip()
