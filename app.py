@@ -1,11 +1,13 @@
 import streamlit as st
 import plotly.express as pt
 import pandas as ps
-from pandas import DataFrame
+import time
+from enums.general_enums import FileEnum
 from components.card import create_card
+from service.file_service import process_file_data_quilombolas
 
 # Read the file
-data_frame = DataFrame(ps.read_csv("data/comunidades_quilombolas_goias.csv"))
+data_frame = ps.read_csv(f'data/{FileEnum.DEFAULT_FILE_NAME_QUILOMBOLAS}')
 
 # Normaliza lat/lon caso haja vírgula decimal
 for col in ["latitude", "longitude"]:
@@ -80,3 +82,25 @@ mapFigure.update_traces(
 
 # Show the created map
 st.plotly_chart(mapFigure)
+
+# Update the file:
+with st.form("form_atualizar_csv"):
+    new_csv_file = st.file_uploader(
+        label="Selecione o novo arquivo CSV de comunidades quilombolas",
+        type="csv"
+    )
+
+    submitted = st.form_submit_button("Atualizar base de dados")
+
+if submitted:
+    if not new_csv_file:
+        st.warning("Selecione um arquivo CSV.")
+    else:
+        try:
+            process_file_data_quilombolas(new_csv_file)
+            st.success("Comunidades quilombolas atualizadas com sucesso!")
+            time.sleep(2)
+            st.rerun()
+
+        except Exception as e:
+            st.error(str(e))
